@@ -30,10 +30,17 @@ export function JourneyScreen({ journey, onExit }: Props) {
   const markerRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [sceneState, setSceneState] = useState<SceneState>({ status: 'loading', progress: 0 })
   const [attempt, setAttempt] = useState(0)
-  const [visited, setVisited] = useState<string[]>(() => loadProgress(code))
+  // Saved progress can hold checkpoints from an earlier revision of the same journey; count only this one's.
+  const [visited, setVisited] = useState<string[]>(() => {
+    const ids = new Set(checkpoints.map((c) => c.id))
+    return loadProgress(code).filter((id) => ids.has(id))
+  })
   const firstOpen = checkpoints.findIndex((c) => !visited.includes(c.id))
   const [selected, setSelected] = useState(Math.max(0, firstOpen))
   const [sheetOpen, setSheetOpen] = useState(true)
+  const [expanded, setExpanded] = useState(false)
+  const [padCrowded, setPadCrowded] = useState(false)
+  useEffect(() => { if (!sheetOpen) setExpanded(false) }, [sheetOpen])
 
   const done = visited.length >= checkpoints.length
   const nextIndex = checkpoints.findIndex((c, index) => index > selected && !visited.includes(c.id))
@@ -109,7 +116,13 @@ export function JourneyScreen({ journey, onExit }: Props) {
     if (!zone) return
     const update = () => {
       sceneRef.current?.setBottomInset(window.innerWidth >= 720 ? 0 : zone.offsetHeight)
-      zone.parentElement?.style.setProperty('--sheet-h', `${zone.offsetHeight}px`)
+      const root = zone.parentElement
+      if (!root) return
+      root.style.setProperty('--sheet-h', `${zone.offsetHeight}px`)
+      // The joystick sits above the card on phones; on short screens it would run into the top bar, so hide it there.
+      const barBottom = root.querySelector('.journey-bar')?.getBoundingClientRect().bottom ?? 0
+      const room = zone.getBoundingClientRect().top - barBottom
+      setPadCrowded(window.innerWidth < 720 && room < 128 + 24)
     }
     const observer = new ResizeObserver(update)
     observer.observe(zone)
@@ -197,7 +210,7 @@ export function JourneyScreen({ journey, onExit }: Props) {
   const showComplete = done && isVisited
 
   return (
-    <div className="journey">
+    <div className={`journey ${sheetOpen && expanded ? 'is-sheet-expanded' : ''} ${padCrowded ? 'is-pad-crowded' : ''}`}>
       <canvas ref={canvasRef} className="journey-canvas" role="img" aria-label={`3D model of ${journey.title}`} />
 
       <div className="journey-markers">
@@ -287,7 +300,8 @@ export function JourneyScreen({ journey, onExit }: Props) {
         )}
 
         {sheetOpen ? (
-          <article className="sheet" aria-labelledby="checkpoint-title">
+          <article className={`sheet ${expanded ? 'is-expanded' : ''}`} aria-labelledby="checkpoint-title">
+            <SheetGrabber expanded={expanded} onChange={setExpanded} />
             {showComplete ? (
               <>
                 <div className="sheet-head">
@@ -390,5 +404,34 @@ export function JourneyScreen({ journey, onExit }: Props) {
         )}
       </section>
     </div>
+  )
+}
+
+/** The bar at the top of the card: tap it, or swipe up or down on it, to show more or less of the card. */
+function SheetGrabber({ expanded, onChange }: { expanded: boolean; onChange: (expanded: boolean) => void }) {
+  const start = useRef<number | null>(null)
+  const swiped = useRef(false)
+  return (
+    <button
+      className="sheet-grabber"
+      type="button"
+      aria-expanded={expanded}
+      aria-label={expanded ? 'Show less of the card' : 'Show more of the card'}
+      onPointerDown={(event) => { start.current = event.clientY; swiped.current = false }}
+      onPointerMove={(event) => {
+        if (start.current === null) return
+        const dy = event.clientY - start.current
+        if (Math.abs(dy) < 24) return
+        swiped.current = true
+        start.current = null
+        onChange(dy < 0)
+      }}
+      onPointerUp={() => { start.current = null }}
+      onPointerCancel={() => { start.current = null }}
+      onClick={() => {
+        if (swiped.current) { swiped.current = false; return }
+        onChange(!expanded)
+      }}
+    />
   )
 }

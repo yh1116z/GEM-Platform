@@ -76,6 +76,9 @@
   --radius-m: 14px;
   --radius-l: 20px;
   --gutter: max(20px, env(safe-area-inset-left));
+  /* Space above the first row: clears the status bar and Dynamic Island, then adds real padding. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   font: var(--text-body);
@@ -307,7 +310,7 @@ img {
   width: 100%;
   max-width: calc(600px + 2 * var(--gutter));
   margin-inline: auto;
-  padding: max(16px, env(safe-area-inset-top)) var(--gutter) 20px;
+  padding: calc(var(--safe-top) + 20px) var(--gutter) 20px;
 }
 
 .home-logo {
@@ -487,9 +490,9 @@ button.row:active {
   gap: 8px;
   width: 100%;
   max-width: calc(600px + 2 * var(--gutter));
-  min-height: 60px;
+  min-height: calc(var(--safe-top) + 64px);
   margin-inline: auto;
-  padding: max(8px, env(safe-area-inset-top)) calc(var(--gutter) - 10px) 8px;
+  padding: calc(var(--safe-top) + 10px) calc(var(--gutter) - 10px) 10px;
   background: var(--white);
 }
 
@@ -1144,7 +1147,7 @@ button.row:active {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-bottom: max(24px, calc(var(--safe-bottom) + 12px));
 }
 
 .start-photo {
@@ -1166,7 +1169,7 @@ button.row:active {
   flex: 1;
   flex-direction: column;
   padding-top: 8px;
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-bottom: max(24px, calc(var(--safe-bottom) + 12px));
 }
 
 .code-input {
@@ -1219,6 +1222,10 @@ button.row:active {
 /* ───────────────────────── 3D journey ───────────────────────── */
 
 .journey {
+  /* Bottom edge of the floating top bar, and the room left for the checkpoint card under it. */
+  --bar-bottom: calc(var(--safe-top) + 16px + 48px);
+  --sheet-bottom: max(16px, var(--safe-bottom));
+  --sheet-room: calc(100dvh - var(--bar-bottom) - 12px - var(--sheet-bottom));
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -1255,7 +1262,7 @@ button.row:active {
   grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
   gap: 8px;
-  padding: max(12px, env(safe-area-inset-top)) var(--gutter) 0;
+  padding: calc(var(--safe-top) + 16px) var(--gutter) 0;
   pointer-events: none;
 }
 
@@ -1446,9 +1453,11 @@ button.row:active {
 .sheet-zone {
   position: absolute;
   right: var(--gutter);
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: var(--sheet-bottom);
   left: var(--gutter);
-  display: grid;
+  display: flex;
+  max-height: var(--sheet-room);
+  flex-direction: column;
   gap: 8px;
   pointer-events: none;
 }
@@ -1457,12 +1466,49 @@ button.row:active {
   pointer-events: auto;
 }
 
+/* Two heights, like an iOS sheet: medium leaves the scene visible; expanded uses all the room under the top bar. */
 .sheet {
   display: flex;
-  max-height: min(52dvh, 560px);
+  max-height: min(max(52dvh, 400px), 560px, var(--sheet-room));
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
-  padding: 18px 20px 20px;
+  padding: 4px 20px 20px;
   border-radius: var(--radius-l);
+  transition: max-height 280ms var(--ease-out);
+}
+
+.sheet.is-expanded {
+  max-height: var(--sheet-room);
+}
+
+.sheet-notice {
+  padding-top: 18px;
+}
+
+.sheet-grabber {
+  display: grid;
+  width: 100%;
+  height: 24px;
+  flex: none;
+  margin-bottom: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  place-items: center;
+  touch-action: none;
+}
+
+.sheet-grabber::before {
+  content: "";
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--ink-3);
+}
+
+.sheet-grabber:hover::before {
+  background: var(--ink-2);
 }
 
 /* Previous / next checkpoint, above the title: every checkpoint is reachable, in or out of the 3D model. */
@@ -1470,7 +1516,7 @@ button.row:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: -10px -12px 6px;
+  margin: -6px -12px 6px;
 }
 
 .sheet-stepper-label {
@@ -1677,8 +1723,14 @@ button.row:active {
 .move-pad {
   position: absolute;
   right: var(--gutter);
-  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--sheet-h, 0px) + 12px);
+  bottom: calc(var(--sheet-bottom) + var(--sheet-h, 0px) + 12px);
   transition: bottom 240ms var(--ease-out);
+}
+
+/* No room for the joystick above an expanded card, or above any card on a short phone screen. */
+.journey.is-sheet-expanded .move-pad,
+.journey.is-pad-crowded .move-pad {
+  visibility: hidden;
 }
 
 .joystick {
@@ -1738,10 +1790,16 @@ button.row:active {
     right: 24px;
     bottom: 24px;
   }
+
+  .journey.is-sheet-expanded .move-pad,
+  .journey.is-pad-crowded .move-pad {
+    visibility: visible;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .joystick-knob {
+  .joystick-knob,
+  .sheet {
     transition: none;
   }
 }
