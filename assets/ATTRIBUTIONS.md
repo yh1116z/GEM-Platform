@@ -16,6 +16,7 @@
 | `stela.jpg` | IMG_8383 |
 | `royal-pair.jpg` | IMG_8445 |
 | `atrium-architecture.jpg` | IMG_8371 |
+| `gallery-pharaoh-bust.jpg` | Shared by the project owner on 10 Dec 2026 (welcome screen) |
 
 ## Wikimedia Commons photos
 

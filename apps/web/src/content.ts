@@ -1,5 +1,6 @@
 import logo from '../../../assets/brand/gem-logo.png'
 import pyramidsView from '../../../assets/museum/visit/pyramids-view.jpg'
+import galleryBust from '../../../assets/museum/visit/gallery-pharaoh-bust.jpg'
 import staircaseKings from '../../../assets/museum/visit/grand-staircase-kings.jpg'
 import stela from '../../../assets/museum/visit/stela.jpg'
 import royalPair from '../../../assets/museum/visit/royal-pair.jpg'
@@ -7,13 +8,14 @@ import atrium from '../../../assets/museum/visit/atrium-architecture.jpg'
 import staircaseNight from '../../../assets/museum/web/gem-staircase.jpg'
 import tutankhamunMask from '../../../assets/museum/web/tutankhamun-mask.jpg'
 import ramses from '../../../assets/museum/web/ramses-ii.jpg'
-import type { Answers } from './planner'
 
 export const brand = { logo }
 
 export const startPhoto = {
-  src: staircaseKings,
-  alt: 'Statues of kings lining the Grand Staircase.',
+  src: galleryBust,
+  alt: 'A pharaoh’s bust in a softly lit GEM gallery, under a glowing orange light box.',
+  width: 1030,
+  height: 1600,
 }
 
 export const heroPhoto = {
@@ -26,43 +28,45 @@ export type ReadyRoute = {
   title: string
   minutes: number
   image: string
-  answers: Partial<Answers>
+  interests: string[]
+  experiences?: string[]
 }
 
-// Starting points carried over from the iOS prototype. Their interest keys are
-// passed to GEM Backend unchanged.
+// Starting points carried over from the iOS prototype. Their interest keys and length are
+// passed to GEM Backend unchanged, without the survey.
 export const readyRoutes: ReadyRoute[] = [
   {
     id: 'highlights',
     title: 'The Highlights',
     minutes: 45,
     image: staircaseKings,
-    answers: { interests: ['highlights', 'kings', 'monuments'], time: 45 },
+    interests: ['highlights', 'kings', 'monuments'],
   },
   {
     id: 'time',
     title: 'Journey Through Time',
     minutes: 60,
     image: stela,
-    answers: { interests: ['history', 'daily_life', 'beliefs'], time: 60 },
+    interests: ['history', 'daily_life', 'beliefs'],
   },
   {
     id: 'pharaohs-legacy',
     title: 'The Pharaoh’s Legacy',
     minutes: 50,
     image: royalPair,
-    answers: { interests: ['kings', 'tutankhamun', 'gold'], time: 50 },
+    interests: ['kings', 'tutankhamun', 'gold'],
   },
   {
     id: 'architecture',
     title: 'Architecture & Wonder',
     minutes: 35,
     image: atrium,
-    answers: { interests: ['architecture', 'monuments'], experiences: ['architecture'], time: 35 },
+    interests: ['architecture', 'monuments'],
+    experiences: ['architecture'],
   },
 ]
 
-export type Highlight = { id: string; title: string; place: string; image: string; alt: string; interests: string[] }
+export type Highlight = { id: string; title: string; place: string; image: string; alt: string }
 
 export const highlights: Highlight[] = [
   {
@@ -71,7 +75,6 @@ export const highlights: Highlight[] = [
     place: 'Tutankhamun Galleries',
     image: tutankhamunMask,
     alt: 'The gold funerary mask of Tutankhamun.',
-    interests: ['tutankhamun', 'gold'],
   },
   {
     id: 'ramses',
@@ -79,7 +82,6 @@ export const highlights: Highlight[] = [
     place: 'Grand Hall',
     image: ramses,
     alt: 'The colossal standing statue of Ramesses II.',
-    interests: ['kings'],
   },
   {
     id: 'grand-staircase',
@@ -87,7 +89,6 @@ export const highlights: Highlight[] = [
     place: 'Grand Hall',
     image: staircaseNight,
     alt: 'The Grand Staircase lined with statues, at night.',
-    interests: ['architecture', 'kings'],
   },
 ]
 

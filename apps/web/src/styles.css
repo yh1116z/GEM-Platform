@@ -24,6 +24,24 @@
   font-display: swap;
 }
 
+/* The Walk with Bastet survey sets Greta Sans AL at 600 (Medium) and 800 (Bold), its own scale.
+   The app itself only uses 400, 500 and 700, so these two faces only reach the survey. */
+@font-face {
+  font-family: 'Greta Sans AL';
+  src: url('../../../assets/fonts/web/greta-sans-al-medium.woff') format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Greta Sans AL';
+  src: url('../../../assets/fonts/web/greta-sans-al-bold.woff') format('woff');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
@@ -1132,7 +1150,7 @@ button.row:active {
   max-height: 560px;
   flex: 1 1 0;
   aspect-ratio: auto;
-  object-position: 50% 40%;
+  object-position: 62% 45%;
 }
 
 .start-actions {
@@ -1708,4 +1726,39 @@ button.row:active {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Survey: the Walk with Bastet game fills the screen under the navigation bar. */
+.screen.survey {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nav-title {
+  margin: 0;
+  color: var(--ink);
+  font: var(--text-headline);
+  text-align: center;
+}
+
+.survey-host {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Journey code reveal: the code a planned journey opens with. */
+.code-display {
+  display: grid;
+  min-height: 72px;
+  margin: 28px 0 8px;
+  padding: 0 16px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  color: var(--ink);
+  font: var(--text-title);
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  place-items: center;
+  user-select: all;
 }

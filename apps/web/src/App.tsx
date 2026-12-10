@@ -7,19 +7,22 @@ import {
   isBackendConfigured,
   type JourneyDocument,
 } from './journeyApi'
-import { buildRequest, defaultAnswers, type Answers } from './planner'
-import type { Highlight, ReadyRoute } from './content'
+import { readyRouteRequest } from './planner'
+import type { ReadyRoute } from './content'
+import { BuildingScreen } from './screens/BuildingScreen'
 import { HomeScreen } from './screens/HomeScreen'
-import { PlannerScreen } from './screens/PlannerScreen'
-import { RouteScreen } from './screens/RouteScreen'
+import { JourneyCodeScreen } from './screens/JourneyCodeScreen'
 import { StartScreen } from './screens/StartScreen'
 import { CodeScreen } from './screens/CodeScreen'
-import { isValidCode, resolveJourneyCode } from './journey/checkpoints'
+import { isValidCode, journeyCodeFor, rememberJourneyCode, resolveJourneyCode } from './journey/checkpoints'
 
-// three.js only loads when a visitor starts the 3D journey.
+// three.js only loads when a visitor starts the 3D journey, and the survey game when a visitor plans a visit.
 const JourneyScreen = lazy(() => import('./screens/JourneyScreen').then((module) => ({ default: module.JourneyScreen })))
+const SurveyScreen = lazy(() => import('./screens/SurveyScreen').then((module) => ({ default: module.SurveyScreen })))
 
-type View = 'start' | 'code' | 'journey' | 'home' | 'plan' | 'route'
+// 'plan' is the Walk with Bastet survey, the one way to plan a personal visit. A planned journey gets a
+// journey code ('your-code'), which opens it in 3D through the code screen like any other code.
+type View = 'start' | 'code' | 'journey' | 'home' | 'plan' | 'building' | 'your-code'
 
 const hashes: Record<View, string> = {
   start: '#/',
@@ -27,7 +30,8 @@ const hashes: Record<View, string> = {
   journey: '#/journey',
   home: '#/explore',
   plan: '#/plan',
-  route: '#/route',
+  building: '#/building',
+  'your-code': '#/your-code',
 }
 
 function viewFromHash(): View {
@@ -48,10 +52,7 @@ export function App() {
   const [view, setView] = useState<View>(viewFromHash)
   const [visitorId] = useState(getVisitorId)
   const [journey, setJourney] = useState<JourneyDocument | null>(null)
-  const [answers, setAnswers] = useState<Answers>(defaultAnswers)
   const [preset, setPreset] = useState<ReadyRoute | null>(null)
-  const [step, setStep] = useState(0)
-  const [building, setBuilding] = useState(false)
   const [error, setError] = useState('')
   const buildAbort = useRef<AbortController | null>(null)
   const [journeyCode, setJourneyCode] = useState(() => sessionStorage.getItem(codeKey) ?? '')
@@ -68,7 +69,11 @@ export function App() {
       return
     }
     getLatestJourney(visitorId)
-      .then((saved) => { if (saved) setJourney(saved) })
+      .then((saved) => {
+        if (!saved) return
+        rememberJourneyCode(saved)
+        setJourney(saved)
+      })
       .catch((reason: unknown) => console.info('[GEM Compass] No saved route loaded:', reason))
   }, [visitorId])
 
@@ -76,12 +81,13 @@ export function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
     requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true }))
-  }, [view, step])
+  }, [view])
 
   useEffect(() => {
-    if (view === 'route' && !journey) go('home')
+    if (view === 'your-code' && !journey) go('home')
+    if (view === 'building' && !preset) go('home')
     if (view === 'journey' && !isValidCode(journeyCode)) go('code')
-  }, [view, journey, journeyCode])
+  }, [view, journey, journeyCode, preset])
 
   const startJourney = useCallback((code: string) => {
     sessionStorage.setItem(codeKey, code)
@@ -89,67 +95,63 @@ export function App() {
     go('journey')
   }, [])
 
-  const startPlanning = useCallback((route?: ReadyRoute) => {
-    setError('')
-    setPreset(route ?? null)
-    setAnswers({ ...defaultAnswers, ...route?.answers })
-    setStep(route ? 3 : 0)
+  // No journey code means the Walk with Bastet survey; closing it goes back to where the visitor came from.
+  const surveyReturn = useRef<View>('start')
+  const openSurvey = useCallback((from: View) => {
+    surveyReturn.current = from
     go('plan')
   }, [])
+  const startPlanning = useCallback(() => openSurvey('home'), [openSurvey])
 
-  const planFrom = useCallback((highlight: Highlight) => {
-    setError('')
-    setPreset(null)
-    setAnswers({ ...defaultAnswers, interests: highlight.interests })
-    setStep(0)
-    go('plan')
+  // A planned journey gets its code; the visitor sees it, then opens the journey from the code screen.
+  const showJourneyCode = useCallback((planned: JourneyDocument) => {
+    const code = rememberJourneyCode(planned)
+    sessionStorage.setItem(codeKey, code)
+    setJourneyCode(code)
+    setJourney(planned)
+    go('your-code')
   }, [])
+  const onSurveyJourney = useCallback((result: unknown) => showJourneyCode(result as JourneyDocument), [showJourneyCode])
 
-  const build = useCallback(async () => {
-    if (building) return
+  const buildReadyRoute = useCallback(async (route: ReadyRoute) => {
+    buildAbort.current?.abort()
     setError('')
+    setPreset(route)
+    go('building')
     if (!isBackendConfigured()) {
       console.warn(`[GEM Compass] ${backendSetupMessage()}`)
       setError(friendlyError)
       return
     }
-    setBuilding(true)
     const controller = new AbortController()
     buildAbort.current = controller
     try {
-      const result = await createJourney(buildRequest(visitorId, answers), controller.signal)
+      const result = await createJourney(readyRouteRequest(visitorId, route), controller.signal)
       if (result.planning.strategy === 'rule_based_fallback' || result.planning.demo_data) {
         console.info('[GEM Compass] Planner notes:', result.planning.strategy, result.planning.fallback_reason, { demo_data: result.planning.demo_data })
       }
-      setJourney(result)
-      go('route')
+      showJourneyCode(result)
     } catch (reason) {
       if (controller.signal.aborted) return
       console.error('[GEM Compass] Route generation failed:', reason)
       setError(friendlyError)
     } finally {
       if (buildAbort.current === controller) buildAbort.current = null
-      setBuilding(false)
     }
-  }, [answers, building, visitorId])
+  }, [visitorId, showJourneyCode])
 
-  const back = useCallback(() => {
+  const cancelBuilding = useCallback(() => {
+    buildAbort.current?.abort()
     setError('')
-    if (building) {
-      // Cancel the request and return to the last question.
-      buildAbort.current?.abort()
-      return
-    }
-    if (step === 0 || preset) go('home')
-    else setStep((current) => current - 1)
-  }, [building, preset, step])
+    go('home')
+  }, [])
 
   if (view === 'start') {
-    return <StartScreen onHaveCode={() => go('code')} onNoCode={() => go('home')} />
+    return <StartScreen onHaveCode={() => go('code')} onNoCode={() => openSurvey('start')} />
   }
 
   if (view === 'code') {
-    return <CodeScreen initialCode={journeyCode} onBack={() => go('start')} onStart={startJourney} onNoCode={() => go('home')} />
+    return <CodeScreen initialCode={journeyCode} onBack={() => go('start')} onStart={startJourney} onNoCode={() => openSurvey('code')} />
   }
 
   if (view === 'journey' && isValidCode(journeyCode)) {
@@ -162,23 +164,29 @@ export function App() {
 
   if (view === 'plan') {
     return (
-      <PlannerScreen
-        step={step}
-        answers={answers}
-        preset={preset}
-        building={building}
-        error={error}
-        onChange={setAnswers}
-        onBack={back}
-        onNext={() => setStep((current) => Math.min(current + 1, 3))}
-        onBuild={build}
+      <Suspense fallback={<div className="screen survey" aria-busy="true" />}>
+        <SurveyScreen
+          onClose={() => go(surveyReturn.current)}
+          onJourney={onSurveyJourney}
+        />
+      </Suspense>
+    )
+  }
+
+  if (view === 'building' && preset) {
+    return <BuildingScreen route={preset} error={error} onCancel={cancelBuilding} onRetry={() => buildReadyRoute(preset)} />
+  }
+
+  if (view === 'your-code' && journey) {
+    return (
+      <JourneyCodeScreen
+        code={journeyCodeFor(journey.journey_id)}
+        title={journey.title}
+        onClose={() => go('home')}
+        onContinue={() => go('code')}
       />
     )
   }
 
-  if (view === 'route' && journey) {
-    return <RouteScreen journey={journey} onHome={() => go('home')} onPlanAgain={() => startPlanning()} />
-  }
-
-  return <HomeScreen journey={journey} onPlan={startPlanning} onPlanFrom={planFrom} onOpenRoute={() => go('route')} />
+  return <HomeScreen journey={journey} onPlan={startPlanning} onReadyRoute={buildReadyRoute} onOpenJourney={() => showJourneyCode(journey!)} />
 }

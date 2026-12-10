@@ -127,8 +127,53 @@ export function isValidCode(code: string) {
 
 export type JourneyByCode = { code: string; title: string; checkpoints: Checkpoint[] }
 
+// Letters and digits that can't be mistaken for each other (no 0/O, 1/I/L).
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const codesKey = 'gem-journey-codes'
+
+/** The journey code for a planned journey: always the same code for the same journey. */
+export function journeyCodeFor(journeyId: string): string {
+  // FNV-1a over the journey id, written as six base-31 digits (31^6 is about 887 million codes).
+  let hash = 0x811c9dc5
+  for (let index = 0; index < journeyId.length; index++) {
+    hash ^= journeyId.charCodeAt(index)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  let rest = hash % CODE_ALPHABET.length ** CODE_LENGTH
+  let code = ''
+  for (let index = 0; index < CODE_LENGTH; index++) {
+    code = CODE_ALPHABET[rest % CODE_ALPHABET.length] + code
+    rest = Math.floor(rest / CODE_ALPHABET.length)
+  }
+  return code
+}
+
+type SavedCode = { journeyId: string; title: string }
+
+function savedCodes(): Record<string, SavedCode> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(codesKey) ?? '{}')
+    return saved && typeof saved === 'object' ? saved : {}
+  } catch {
+    return {}
+  }
+}
+
+/** Remember which planned journey a code opens on this device, and return the code. */
+export function rememberJourneyCode(journey: { journey_id: string; title: string }): string {
+  const code = journeyCodeFor(journey.journey_id)
+  try {
+    localStorage.setItem(codesKey, JSON.stringify({ ...savedCodes(), [code]: { journeyId: journey.journey_id, title: journey.title } }))
+  } catch {
+    // Private mode: the code still opens the Grand Staircase journey.
+  }
+  return code
+}
+
+/** A planned journey's code opens it under its own title; any other code opens the Grand Staircase journey. */
 export function resolveJourneyCode(code: string): JourneyByCode {
-  return { code, title: 'The Grand Staircase', checkpoints }
+  const saved = savedCodes()[code]
+  return { code, title: saved?.title || 'The Grand Staircase', checkpoints }
 }
 
 const progressKey = (code: string) => `gem-journey-progress:${code}`

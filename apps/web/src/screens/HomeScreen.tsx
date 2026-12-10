@@ -1,13 +1,14 @@
 import { Icon } from '../Icon'
-import { brand, heroPhoto, highlights, photoCredits, readyRoutes, type Highlight, type ReadyRoute } from '../content'
+import { brand, heroPhoto, highlights, photoCredits, readyRoutes, type ReadyRoute } from '../content'
 import type { JourneyDocument } from '../journeyApi'
+import { journeyCodeFor } from '../journey/checkpoints'
 import { formatMinutes } from '../planner'
 
 type Props = {
   journey: JourneyDocument | null
-  onPlan: (route?: ReadyRoute) => void
-  onPlanFrom: (highlight: Highlight) => void
-  onOpenRoute: () => void
+  onPlan: () => void
+  onReadyRoute: (route: ReadyRoute) => void
+  onOpenJourney: () => void
 }
 
 function exhibitCount(journey: JourneyDocument) {
@@ -15,7 +16,7 @@ function exhibitCount(journey: JourneyDocument) {
   return `${count} ${count === 1 ? 'exhibit' : 'exhibits'}`
 }
 
-export function HomeScreen({ journey, onPlan, onPlanFrom, onOpenRoute }: Props) {
+export function HomeScreen({ journey, onPlan, onReadyRoute, onOpenJourney }: Props) {
   return (
     <div className="screen home">
       <header className="home-bar">
@@ -31,15 +32,15 @@ export function HomeScreen({ journey, onPlan, onPlanFrom, onOpenRoute }: Props) 
 
           {journey && (
             <section className="saved" aria-labelledby="saved-title">
-              <h2 id="saved-title" className="group-title">Your route</h2>
+              <h2 id="saved-title" className="group-title">Your journey</h2>
               <ul className="list" role="list">
                 <li>
-                  <button className="row" type="button" onClick={onOpenRoute}>
+                  <button className="row" type="button" onClick={onOpenJourney}>
                     <span className="row-badge" aria-hidden="true"><Icon name="pin" size={22} /></span>
                     <span className="row-text">
                       <span className="row-title">{journey.title}</span>
                       <span className="row-detail">
-                        {formatMinutes(journey.total_duration_minutes)} · {exhibitCount(journey)}
+                        {formatMinutes(journey.total_duration_minutes)} · {exhibitCount(journey)} · Code {journeyCodeFor(journey.journey_id)}
                       </span>
                     </span>
                     <Icon name="chevron-right" size={20} className="row-chevron" />
@@ -55,7 +56,7 @@ export function HomeScreen({ journey, onPlan, onPlanFrom, onOpenRoute }: Props) 
             {journey ? 'Plan a new visit' : 'Plan my visit'}
             <Icon name="arrow-right" size={20} />
           </button>
-          <p className="hint">4 quick questions · about a minute</p>
+          <p className="hint">Walk the hall with Bastet, who asks a few questions on the way</p>
         </section>
 
         <section className="group" aria-labelledby="ready-title">
@@ -63,7 +64,7 @@ export function HomeScreen({ journey, onPlan, onPlanFrom, onOpenRoute }: Props) 
           <ul className="list" role="list">
             {readyRoutes.map((route) => (
               <li key={route.id}>
-                <button className="row" type="button" onClick={() => onPlan(route)}>
+                <button className="row" type="button" onClick={() => onReadyRoute(route)}>
                   <img className="row-thumb" src={route.image} alt="" loading="lazy" width={900} height={1200} />
                   <span className="row-text">
                     <span className="row-title">{route.title}</span>
@@ -87,8 +88,8 @@ export function HomeScreen({ journey, onPlan, onPlanFrom, onOpenRoute }: Props) 
                 <button
                   className="shelf-item"
                   type="button"
-                  onClick={() => onPlanFrom(item)}
-                  aria-label={`Plan a visit around ${item.title}, ${item.place}`}
+                  onClick={onPlan}
+                  aria-label={`${item.title}, ${item.place}. Plan your visit with Bastet`}
                 >
                   <img src={item.image} alt="" loading="lazy" />
                   <span className="shelf-title">{item.title}</span>

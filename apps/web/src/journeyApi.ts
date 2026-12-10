@@ -90,6 +90,17 @@ export type JourneyDocument = {
 
 type ApiErrorBody = { error?: string; message?: string; details?: string[] }
 
+/** A failed GEM Backend call. `status` is 0 when the request never got a response. */
+export class BackendError extends Error {
+  status: number
+  code?: string
+  constructor(message: string, status: number, code?: string) {
+    super(message)
+    this.status = status
+    this.code = code
+  }
+}
+
 const fallbackUrl = 'https://dtegvzgqjtyujzofkpse.supabase.co'
 const baseUrl = (import.meta.env.VITE_SUPABASE_URL || fallbackUrl).replace(/\/$/, '')
 const publicKey = (
@@ -119,8 +130,9 @@ export function backendSetupMessage(): string {
   return 'Add a non-empty Supabase publishable key to GEM-Platform/.env.local as VITE_SUPABASE_PUBLISHABLE_KEY, then restart the dev server. Never use a service-role or NVIDIA key in this app.'
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  if (!isBackendConfigured()) throw new Error(backendSetupMessage())
+/** Calls a GEM Backend Edge Function with the app's publishable key. */
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!isBackendConfigured()) throw new BackendError(backendSetupMessage(), 0, 'not_configured')
 
   let response: Response
   try {
@@ -136,15 +148,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
-      throw new Error('Journey generation took too long. Please try again.')
+      throw new BackendError('Journey generation took too long. Please try again.', 0, 'timeout')
     }
-    throw new Error('Could not reach GEM Backend. Check your connection and try again.')
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new BackendError('Could not reach GEM Backend. Check your connection and try again.', 0, 'network')
   }
 
   const body = await response.json().catch(() => ({})) as T & ApiErrorBody
   if (!response.ok) {
     const detail = body.details?.join(' ') ?? body.message ?? body.error ?? `Request failed (${response.status}).`
-    throw new Error(detail)
+    throw new BackendError(detail, response.status, body.error)
   }
   return body
 }

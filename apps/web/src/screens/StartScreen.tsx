@@ -14,10 +14,10 @@ export function StartScreen({ onHaveCode, onNoCode }: Props) {
       </header>
 
       <main className="column start-body">
-        <h1 className="large-title" tabIndex={-1} data-screen-title>Welcome to the GEM</h1>
+        <h1 className="large-title" tabIndex={-1} data-screen-title>Welcome To Your GEM</h1>
         <p className="lede">Start the journey you booked, or plan one now.</p>
 
-        <img className="hero-photo start-photo" src={startPhoto.src} alt={startPhoto.alt} width={1350} height={1800} />
+        <img className="hero-photo start-photo" src={startPhoto.src} alt={startPhoto.alt} width={startPhoto.width} height={startPhoto.height} />
 
         <div className="start-actions">
           <button className="button button-primary button-block" type="button" onClick={onHaveCode}>
