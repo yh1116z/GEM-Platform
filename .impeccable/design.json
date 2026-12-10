@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: GEM Compass",
+  "extensions": {
+    "colorMeta": {
+      "gem-orange": {
+        "role": "primary",
+        "displayName": "GEM Logo Orange",
+        "canonical": "#e86e01",
+        "oklch": "oklch(67.3% 0.177 50.3)",
+        "tonalRamp": [
+          "#1b0400",
+          "#451200",
+          "#742400",
+          "#a63800",
+          "#d15900",
+          "#f38238",
+          "#ffb17e",
+          "#ffdfbc"
+        ]
+      },
+      "orange-deep": {
+        "role": "primary",
+        "displayName": "Deep Orange",
+        "canonical": "#ba5208",
+        "oklch": "oklch(56.3% 0.152 47.1)",
+        "tonalRamp": [
+          "#190500",
+          "#421600",
+          "#6f2a00",
+          "#9f4000",
+          "#c96020",
+          "#eb8753",
+          "#ffb48d",
+          "#ffe0c5"
+        ]
+      },
+      "orange-pressed": {
+        "role": "primary",
+        "displayName": "Pressed Orange",
+        "canonical": "#9c4406",
+        "oklch": "oklch(49.5% 0.133 47.3)",
+        "tonalRamp": [
+          "#180601",
+          "#3e1803",
+          "#6a2e09",
+          "#994612",
+          "#c16633",
+          "#e38c5f",
+          "#fcb795",
+          "#ffe2ca"
+        ]
+      },
+      "orange-tint": {
+        "role": "primary",
+        "displayName": "Orange Tint",
+        "canonical": "#fdf1e7",
+        "oklch": "oklch(96.5% 0.019 62.5)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#282420",
+          "#47413b",
+          "#695f57",
+          "#8b8077",
+          "#ada39a",
+          "#d0c7c1",
+          "#f3ede8"
+        ]
+      },
+      "orange-on-tint": {
+        "role": "primary",
+        "displayName": "Orange on Tint",
+        "canonical": "#9c4406",
+        "oklch": "oklch(49.5% 0.133 47.3)",
+        "tonalRamp": [
+          "#180601",
+          "#3e1803",
+          "#6a2e09",
+          "#994612",
+          "#c16633",
+          "#e38c5f",
+          "#fcb795",
+          "#ffe2ca"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "#1c1712",
+        "oklch": "oklch(20.9% 0.012 67.1)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272422",
+          "#45413d",
+          "#66605a",
+          "#88817b",
+          "#aaa49e",
+          "#cdc8c3",
+          "#f1eeea"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Warm Grey",
+        "canonical": "#6b6157",
+        "oklch": "oklch(49.9% 0.020 67.3)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#282420",
+          "#47413a",
+          "#695f56",
+          "#8b8076",
+          "#ada399",
+          "#d0c8c0",
+          "#f3ede8"
+        ],
+        "prefersContrastMore": "#4a423a"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "#8c8277",
+        "oklch": "oklch(61.2% 0.020 70.1)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#282420",
+          "#47413a",
+          "#686056",
+          "#8a8076",
+          "#ada399",
+          "#cfc8bf",
+          "#f3ede8"
+        ],
+        "prefersContrastMore": "#6b6157"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e7e1d9",
+        "oklch": "oklch(91.2% 0.013 75.4)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272522",
+          "#45413d",
+          "#65605a",
+          "#87817a",
+          "#a9a49d",
+          "#ccc8c3",
+          "#f1eeea"
+        ],
+        "prefersContrastMore": "#b9b0a5"
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Warm Fill",
+        "canonical": "#f6f3ef",
+        "oklch": "oklch(96.5% 0.006 75.4)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#272522",
+          "#44423e",
+          "#63615d",
+          "#84827e",
+          "#a7a4a1",
+          "#cbc9c5",
+          "#f1eeea"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error Red",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#1c0201",
+          "#480c08",
+          "#781a14",
+          "#ac2a21",
+          "#d84c3f",
+          "#fb7768",
+          "#ffa99a",
+          "#ffdace"
+        ]
+      },
+      "error-tint": {
+        "role": "error",
+        "displayName": "Error Tint",
+        "canonical": "#fcedec",
+        "oklch": "oklch(95.8% 0.016 22.1)",
+        "tonalRamp": [
+          "#0d0a0a",
+          "#292423",
+          "#48403f",
+          "#6a5e5d",
+          "#8c7f7e",
+          "#aea2a1",
+          "#d1c6c6",
+          "#f4ecec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "One per screen: Plan your visit, the route name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Planner questions and the building state."
+      },
+      "title-3": {
+        "displayName": "Title 3",
+        "purpose": "Group headings above lists and the gallery heading on a route."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Row titles, tile labels, stop names, setting labels; the primary capsule at 700."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Root text style; ledes and question hints in Warm Grey."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Text buttons, segment labels, route facts, the why-this-route disclosure."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "Row details, stop reasons, substops, the error message."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "Hint under the capsule, progress label, shelf place, estimates note, photo credits."
+      }
+    },
+    "fontFaces": [
+      {
+        "family": "Greta Sans AL",
+        "weight": 400,
+        "src": "assets/fonts/web/greta-sans-al-regular.woff"
+      },
+      {
+        "family": "Greta Sans AL",
+        "weight": 500,
+        "src": "assets/fonts/web/greta-sans-al-medium.woff"
+      },
+      {
+        "family": "Greta Sans AL",
+        "weight": 700,
+        "src": "assets/fonts/web/greta-sans-al-bold.woff"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "segment-thumb",
+        "value": "0 1px 3px rgb(28 23 18 / 12%), 0 0 0 0.5px rgb(28 23 18 / 6%)",
+        "purpose": "Checked segment of a segmented control."
+      },
+      {
+        "name": "switch-knob",
+        "value": "0 2px 4px rgb(28 23 18 / 20%)",
+        "purpose": "White knob of a switch."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid #ba5208; outline-offset: 2px",
+        "purpose": "Every interactive element, including whole choice rows and segments via :has(input:focus-visible)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing in the system."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Color, border and press-scale transitions on buttons, rows, tiles, segments."
+      },
+      {
+        "name": "toggle",
+        "value": "200ms",
+        "purpose": "Switch track and knob, disclosure chevron rotation."
+      },
+      {
+        "name": "progress",
+        "value": "240ms",
+        "purpose": "Planner progress segments filling."
+      },
+      {
+        "name": "thread-draw",
+        "value": "520ms, stagger 90ms per stop",
+        "purpose": "Route thread line drawing top to bottom (scaleY from 0)."
+      },
+      {
+        "name": "shimmer",
+        "value": "1.4s linear infinite",
+        "purpose": "Skeleton lines while a route builds."
+      },
+      {
+        "name": "press-scale",
+        "value": "scale(0.985)",
+        "purpose": "Primary capsule active state."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "min",
+        "value": "320px",
+        "purpose": "Body minimum width."
+      },
+      {
+        "name": "wide",
+        "value": "720px",
+        "purpose": "Logo 72px, hero 2:1, tiles 3-up, shelf stops bleeding."
+      },
+      {
+        "name": "column",
+        "value": "600px + 2 x 20px gutter",
+        "purpose": "Max content width, centered."
+      }
+    ],
+    "mediaPreferences": [
+      {
+        "name": "prefers-reduced-motion",
+        "value": "all animation and transition durations to 0.01ms"
+      },
+      {
+        "name": "prefers-contrast: more",
+        "value": "ink-2 #4a423a, ink-3 #6b6157, line #b9b0a5"
+      }
+    ],
+    "icons": {
+      "grid": "24px",
+      "stroke": "1.75px",
+      "linecap": "round",
+      "linejoin": "round",
+      "fill": "none",
+      "color": "currentColor",
+      "sizes": "14-28px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one full-width Deep Orange capsule per screen: Plan my visit, Continue, Build route.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Plan my visit <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 12h15M13.5 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; width: 100%; min-height: 54px; align-items: center; justify-content: center; gap: 8px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--orange-deep, #ba5208); color: #fff; font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); font-size: 1.0625rem; line-height: 1.3; font-weight: 700; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #a84a07; } .ds-btn-primary:active { background: var(--orange-pressed, #9c4406); transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--fill, #f6f3ef); color: var(--ink-3, #8c8277); cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "text-button",
+      "description": "Deep Orange text action in the route nav bar (Home, New route).",
+      "html": "<button class=\"ds-text-btn\" type=\"button\">New route</button>",
+      "css": ".ds-text-btn { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; gap: 2px; padding: 0 6px; border: 0; border-radius: 10px; background: transparent; color: var(--orange-deep, #ba5208); font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); font-size: 1rem; line-height: 1.35; font-weight: 500; cursor: pointer; } .ds-text-btn:hover { background: var(--orange-tint, #fdf1e7); } .ds-text-btn:focus-visible { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; }"
+    },
+    {
+      "name": "Grouped List Row",
+      "kind": "card",
+      "refersTo": "row",
+      "description": "Inset grouped list on white: hairline-bordered 14px container, 64px rows, Headline title over Warm Grey detail, Stone chevron.",
+      "html": "<ul class=\"ds-list\"><li><button class=\"ds-row\" type=\"button\"><span class=\"ds-badge\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11ZM12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z\"/></svg></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Highlights of Kings and Tutankhamun</span><span class=\"ds-row-detail\">54 min · 5 exhibits</span></span><span class=\"ds-chev\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.5 5.5 16 12l-6.5 6.5\"/></svg></span></button></li><li><button class=\"ds-row\" type=\"button\"><span class=\"ds-thumb\"></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">The essentials</span><span class=\"ds-row-detail\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5.2l3.4 2\"/></svg>90 min</span></span><span class=\"ds-chev\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.5 5.5 16 12l-6.5 6.5\"/></svg></span></button></li></ul>",
+      "css": ".ds-list { margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--line, #e7e1d9); border-radius: 14px; } .ds-list > li + li .ds-row { border-top: 1px solid var(--line, #e7e1d9); } .ds-row { display: flex; width: 100%; min-height: 64px; align-items: center; gap: 14px; padding: 10px 14px; border: 0; background: #fff; color: var(--ink, #1c1712); text-align: start; cursor: pointer; font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-row:hover { background: var(--fill, #f6f3ef); } .ds-row:active { background: #efeae3; } .ds-row:focus-visible { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; } .ds-badge { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 50%; background: var(--orange-tint, #fdf1e7); color: var(--orange-deep, #ba5208); } .ds-thumb { width: 52px; height: 52px; flex: none; border-radius: 10px; background: var(--fill, #f6f3ef); } .ds-row-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; } .ds-row-title { font-size: 1.0625rem; line-height: 1.3; font-weight: 500; } .ds-row-detail { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2, #6b6157); font-size: 0.9375rem; line-height: 1.4; } .ds-chev { display: inline-flex; color: var(--ink-3, #8c8277); }"
+    },
+    {
+      "name": "Interest Tile",
+      "kind": "chip",
+      "refersTo": "tile",
+      "description": "Multi-select tile for the first planner question; selected tiles take the Logo Orange border, Orange Tint wash and a filled check.",
+      "html": "<div class=\"ds-tiles\"><button class=\"ds-tile\" type=\"button\" aria-pressed=\"true\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 18h15M5.5 18 4 8l4.6 3.6L12 5l3.4 6.6L20 8l-1.5 10\"/></svg><span class=\"ds-tile-label\">Kings and queens</span><span class=\"ds-tile-check\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5 9.8 17 19 7.5\"/></svg></span></button><button class=\"ds-tile\" type=\"button\" aria-pressed=\"false\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4.5 18h15M5.5 18 4 8l4.6 3.6L12 5l3.4 6.6L20 8l-1.5 10\"/></svg><span class=\"ds-tile-label\">Daily life</span><span class=\"ds-tile-check\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5 9.8 17 19 7.5\"/></svg></span></button></div>",
+      "css": ".ds-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .ds-tile { position: relative; display: flex; min-height: 108px; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px; border: 1.5px solid var(--line, #e7e1d9); border-radius: 14px; background: #fff; color: var(--ink, #1c1712); text-align: start; cursor: pointer; font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tile:hover { border-color: #d6cec4; } .ds-tile:focus-visible { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; } .ds-tile > svg { color: var(--ink-2, #6b6157); } .ds-tile-label { font-size: 1.0625rem; line-height: 1.3; font-weight: 500; } .ds-tile-check { position: absolute; top: 12px; inset-inline-end: 12px; display: grid; width: 24px; height: 24px; place-items: center; border: 1.5px solid var(--ink-3, #8c8277); border-radius: 50%; color: transparent; } .ds-tile[aria-pressed='true'] { border-color: var(--gem-orange, #e86e01); background: var(--orange-tint, #fdf1e7); } .ds-tile[aria-pressed='true'] > svg { color: var(--orange-deep, #ba5208); } .ds-tile[aria-pressed='true'] .ds-tile-check { border-color: var(--orange-deep, #ba5208); background: var(--orange-deep, #ba5208); color: #fff; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "input",
+      "refersTo": "segmented",
+      "description": "Apple segmented control for pace and language: Warm Fill trough, white checked thumb with the only container-level shadow.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><label class=\"ds-seg-item\"><input type=\"radio\" name=\"ds-pace\">Relaxed</label><label class=\"ds-seg-item\"><input type=\"radio\" name=\"ds-pace\" checked>Balanced</label><label class=\"ds-seg-item\"><input type=\"radio\" name=\"ds-pace\">Brisk</label></div>",
+      "css": ".ds-seg { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 12px; background: var(--fill, #f6f3ef); font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); } .ds-seg-item { position: relative; display: grid; min-height: 44px; place-items: center; padding: 0 8px; border-radius: 10px; color: var(--ink-2, #6b6157); font-size: 1rem; line-height: 1.35; font-weight: 500; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg-item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .ds-seg-item:has(input:checked) { background: #fff; color: var(--ink, #1c1712); font-weight: 700; box-shadow: 0 1px 3px rgb(28 23 18 / 12%), 0 0 0 0.5px rgb(28 23 18 / 6%); } .ds-seg-item:has(input:focus-visible) { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "Native checkbox restyled as an Apple switch; Deep Orange when on.",
+      "html": "<label class=\"ds-setting\"><span class=\"ds-setting-text\"><span class=\"ds-setting-title\">Step-free route</span><span class=\"ds-setting-detail\">Lifts and ramps only</span></span><input class=\"ds-switch\" type=\"checkbox\" role=\"switch\" checked></label>",
+      "css": ".ds-setting { display: flex; min-height: 72px; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line, #e7e1d9); border-radius: 14px; color: var(--ink, #1c1712); cursor: pointer; font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); } .ds-setting-text { display: flex; flex: 1; flex-direction: column; gap: 2px; } .ds-setting-title { font-size: 1.0625rem; line-height: 1.3; font-weight: 500; } .ds-setting-detail { color: var(--ink-2, #6b6157); font-size: 0.9375rem; line-height: 1.4; } .ds-switch { position: relative; width: 51px; height: 31px; flex: none; margin: 0; border-radius: 999px; background: #dcd5cc; box-shadow: inset 0 0 0 1.5px var(--ink-3, #8c8277); cursor: pointer; appearance: none; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch::after { position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgb(28 23 18 / 20%); content: ''; transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch:checked { background: var(--orange-deep, #ba5208); box-shadow: none; } .ds-switch:checked::after { transform: translateX(20px); } .ds-switch:focus-visible { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; }"
+    },
+    {
+      "name": "Planner Nav Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Sticky white bar: close or back icon button, centered step label over a four-segment progress track in Logo Orange.",
+      "html": "<header class=\"ds-nav\"><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Back\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/></svg></button><div class=\"ds-progress\"><span class=\"ds-progress-label\">Step 2 of 4</span><span class=\"ds-track\"><span class=\"is-done\"></span><span class=\"is-done\"></span><span></span><span></span></span></div><span class=\"ds-spacer\"></span></header>",
+      "css": ".ds-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 60px; padding: 8px 10px; background: #fff; font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); } .ds-icon-btn { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink, #1c1712); cursor: pointer; } .ds-icon-btn:hover { background: var(--fill, #f6f3ef); } .ds-icon-btn:focus-visible { outline: 3px solid var(--orange-deep, #ba5208); outline-offset: 2px; } .ds-progress { display: flex; flex-direction: column; align-items: center; gap: 6px; } .ds-progress-label { color: var(--ink-2, #6b6157); font-size: 0.8125rem; line-height: 1.35; font-weight: 500; } .ds-track { display: flex; gap: 4px; } .ds-track span { width: 28px; height: 4px; border-radius: 2px; background: var(--line, #e7e1d9); } .ds-track .is-done { background: var(--gem-orange, #e86e01); } .ds-spacer { width: 44px; }"
+    },
+    {
+      "name": "Route Thread",
+      "kind": "custom",
+      "refersTo": "stop-marker",
+      "description": "The signature: numbered 32px rings joined by a 2px Logo Orange line; the first stop is filled Deep Orange.",
+      "html": "<ol class=\"ds-thread\"><li class=\"ds-stop\" style=\"--i:0\"><span class=\"ds-marker\">1</span><div class=\"ds-stop-body\"><div class=\"ds-stop-head\"><span class=\"ds-stop-name\">Tutankhamun Hall 1: Life and Death</span><span class=\"ds-stop-time\">12 min</span></div></div></li><li class=\"ds-stop\" style=\"--i:1\"><span class=\"ds-marker\">2</span><div class=\"ds-stop-body\"><div class=\"ds-stop-head\"><span class=\"ds-stop-name\">Jewellery of Tutankhamun</span><span class=\"ds-stop-time\">10 min</span></div><p class=\"ds-stop-reason\">Since you like the story of kings, see the royal jewellery.</p></div></li><li class=\"ds-stop\" style=\"--i:2\"><span class=\"ds-marker\">3</span><div class=\"ds-stop-body\"><div class=\"ds-stop-head\"><span class=\"ds-stop-name\">Chariots of Tutankhamun</span><span class=\"ds-stop-time\">8 min</span></div></div></li></ol>",
+      "css": ".ds-thread { margin: 0; padding: 0; list-style: none; color: var(--ink, #1c1712); font-family: var(--font, 'Greta Sans AL', -apple-system, system-ui, sans-serif); } .ds-stop { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; padding-bottom: 28px; } .ds-stop:not(:last-child)::before { position: absolute; top: 36px; bottom: 4px; inset-inline-start: 15px; width: 2px; border-radius: 1px; background: var(--gem-orange, #e86e01); content: ''; transform-origin: top; animation: ds-thread-draw 520ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 90ms); } @keyframes ds-thread-draw { from { transform: scaleY(0); } } .ds-marker { display: grid; width: 32px; height: 32px; place-items: center; border: 2px solid var(--gem-orange, #e86e01); border-radius: 50%; background: #fff; font-size: 0.9375rem; line-height: 1.3; font-weight: 500; } .ds-stop:first-child .ds-marker { border-color: var(--orange-deep, #ba5208); background: var(--orange-deep, #ba5208); color: #fff; } .ds-stop-body { min-width: 0; padding-top: 4px; } .ds-stop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .ds-stop-name { font-size: 1.0625rem; line-height: 1.3; font-weight: 500; } .ds-stop-time { flex: none; color: var(--ink-2, #6b6157); font-size: 0.9375rem; line-height: 1.35; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-stop-reason { margin: 4px 0 0; color: var(--ink-2, #6b6157); font-size: 0.9375rem; line-height: 1.4; } @media (prefers-reduced-motion: reduce) { .ds-stop::before { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Orange Thread",
+    "overview": "GEM Compass is a route, not a brochure. Every screen asks one question or shows one answer, and the answer is drawn as a single orange line through numbered stops. The system is the Grand Egyptian Museum's identity (its logo orange, its Greta Sans AL typeface) set on a white ground and organised with the grammar of Apple's own apps: large titles, inset grouped lists, capsule buttons, segmented controls and switches. Nothing is decorative. Photography (the visitors' own pyramids-through-the-window photo and gallery shots) supplies the warmth; the interface supplies order.\n\nDensity is phone-native and calm: one 600px column, 20px gutters, 44px minimum targets, rows of 64px, and a sticky white action bar holding the one primary capsule. Warmth lives in the neutrals, which are a brown-leaning ink and stone rather than cool greys, so the white never reads clinical next to the orange logo. Desktop is the same column, centered.\n\nConfirmed rejections, from the GEM brand brief and the user: no theme-park Egyptiana (no hieroglyph borders, papyrus textures or gold foil), no glass, no decorative blobs, no decorative gradients, and no marketing-home furniture such as eyebrows, paragraph cards or survey modals.",
+    "keyCharacteristics": [
+      "White ground everywhere; depth from hairlines and warm fills, not shadows.",
+      "Two oranges with separate jobs: logo orange marks, deep orange acts and speaks.",
+      "One family, Greta Sans AL, on a fixed Apple-like scale (34 / 28 / 20 / 17 / 16 / 15 / 13).",
+      "Apple HIG geometry: capsules, 10/14/20px radii, inset grouped lists, segmented controls, switches.",
+      "One drawn icon family: 24px grid, 1.75px round strokes, `currentColor`.",
+      "The signature is the route thread: numbered 32px rings joined by a 2px orange line."
+    ],
+    "rules": [
+      {
+        "name": "The Two Oranges Rule",
+        "body": "Logo orange (#E86E01) marks; deep orange (#BA5208) acts and speaks. Any orange text, or any orange fill holding white text, is deep orange. Logo orange is for lines, rings and borders only.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Ground Rule",
+        "body": "Every surface is #FFFFFF. Separation comes from Hairline borders and Warm Fill states, never from tinted panels or a grey page behind white cards.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned Orange Rule",
+        "body": "Orange appears only for the primary action, selection, the route thread and status. A screen at rest is ink, grey and photography with one orange capsule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Scale Rule",
+        "body": "Sizes come from the eight type tokens; there is no fluid or viewport-scaled type. Sentence case everywhere, no all-caps labels, no tracking on small text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Medium Row Rule",
+        "body": "Anything a visitor taps or reads as an item (rows, tiles, stops) is Medium 500. Bold 700 is for titles, the primary capsule, the checked segment, and the saved-route title only.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "Containers (lists, tiles, setting cards, bars) are bordered with a 1px or 1.5px Hairline and never lifted with shadows. Shadows belong to native control thumbs only, tinted with Warm Ink, never black.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep every surface #FFFFFF and separate content with 1px Hairline (#E7E1D9) borders and Warm Fill (#F6F3EF) states.",
+      "**Do** use Deep Orange (#BA5208) for any orange text and for every filled action; use Logo Orange (#E86E01) only for lines, rings, borders and the progress track.",
+      "**Do** put orange text on the Orange Tint in Pressed Orange (#9C4406, 5.83:1), not Deep Orange.",
+      "**Do** give each screen one large title and one full-width 54px Deep Orange capsule as its next step.",
+      "**Do** build choices as Apple controls: inset grouped lists, 2-up tiles, segmented controls and switches, each with a 44px minimum target.",
+      "**Do** draw routes as the numbered thread: 32px rings, a 2px Logo Orange line, the first stop filled.",
+      "**Do** use only Greta Sans AL at 400, 500 and 700 from the eight type tokens, in sentence case.",
+      "**Do** draw new icons in the existing family: 24px grid, 1.75px round strokes, `currentColor`.",
+      "**Do** use logical properties so Arabic journeys mirror cleanly, and honor reduced motion and increased contrast."
+    ],
+    "donts": [
+      "**Don't** put text in Logo Orange or white text on Logo Orange; it is 3.15:1.",
+      "**Don't** use Stone (#8C8277) for text; it is for chevrons, rings and dots.",
+      "**Don't** add shadows to lists, tiles, cards or bars; only control thumbs and switch knobs carry shadow.",
+      "**Don't** use theme-park Egyptiana: hieroglyph borders, papyrus textures, gold foil or faux-ancient type.",
+      "**Don't** use glass, decorative blobs or decorative gradients; the only gradient in the system is the skeleton shimmer.",
+      "**Don't** add eyebrows, kickers, all-caps labels, paragraph cards or survey modals.",
+      "**Don't** introduce a second typeface, faux bold, or fluid display sizes.",
+      "**Don't** show a second filled capsule on the same screen; secondary actions are text buttons or rows."
+    ]
+  }
+}

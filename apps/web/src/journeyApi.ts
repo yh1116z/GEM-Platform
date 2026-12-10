@@ -1,0 +1,177 @@
+export type Pace = 'relaxed' | 'moderate' | 'fast'
+
+export type JourneyRequest = {
+  schema_version: '1.0'
+  visitor_id: string
+  visitor: {
+    visitor_id: string
+    age?: number
+    preferred_language: string
+  }
+  survey_responses: Record<string, unknown>
+  preferences: {
+    interests: string[]
+    preferred_experience: string[]
+    preferred_pace: Pace
+    available_time_minutes: number
+    accessibility_preferences: string[]
+  }
+  activity_history: {
+    visited_artifacts: string[]
+    skipped_artifacts: string[]
+    interactions: { artifact_id: string; activity: string; timestamp: string }[]
+    completed_activities: unknown[]
+  }
+  starting_position: { navigation_node_id: string }
+  context: { sector_id: string }
+}
+
+export type JourneyPoint = {
+  id: string
+  name: string
+  type: string
+  sequence: number
+  estimated_duration_minutes?: number
+  visit_reason?: string
+  artifact_id?: string
+  navigation_target_id?: string
+  is_revisit?: boolean
+  children: JourneyPoint[]
+}
+
+export type JourneyDocument = {
+  schema_version: string
+  journey_id: string
+  journey_revision: number
+  visitor_id: string
+  sector_id: string
+  title: string
+  total_duration_minutes: number
+  language: string
+  generated_at: string
+  planning: {
+    strategy: 'personalized' | 'rule_based_fallback'
+    reasoning_summary: string
+    model?: string
+    planner_version?: string
+    llm_attempts?: number
+    fallback_reason?: string | null
+    adjustments?: string[]
+    text_language?: string
+    time_budget_minutes: number
+    total_visit_minutes: number
+    total_walking_minutes: number
+    artifact_count: number
+    demo_data: boolean
+  }
+  journey_points: JourneyPoint[]
+  navigation: {
+    starting_node_id: string
+    ordered_destinations: string[]
+    route_segments: {
+      index: number
+      from_node_id: string
+      to_node_id: string
+      destination_artifact_id: string
+      path_node_ids: string[]
+      distance_m: number
+      walking_time_minutes: number
+      step_free: boolean
+      edge_kinds: string[]
+    }[]
+    total_distance_m: number
+    total_walking_minutes: number
+    walking_speed_mps: number
+    algorithm: string
+    constraints: { step_free_only: boolean }
+    validated: boolean
+  }
+}
+
+type ApiErrorBody = { error?: string; message?: string; details?: string[] }
+
+const fallbackUrl = 'https://dtegvzgqjtyujzofkpse.supabase.co'
+const baseUrl = (import.meta.env.VITE_SUPABASE_URL || fallbackUrl).replace(/\/$/, '')
+const publicKey = (
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
+)?.trim()
+
+function looksLikeServiceRoleKey(value: string): boolean {
+  if (value.startsWith('sb_secret_')) return true
+  const payload = value.split('.')[1]
+  if (!payload) return false
+  try {
+    const decoded = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+    return (JSON.parse(decoded) as { role?: string }).role === 'service_role'
+  } catch {
+    return false
+  }
+}
+
+export function isBackendConfigured(): boolean {
+  return Boolean(publicKey && !looksLikeServiceRoleKey(publicKey))
+}
+
+export function backendSetupMessage(): string {
+  if (publicKey && looksLikeServiceRoleKey(publicKey)) {
+    return 'This key has server privileges and must not be used in the browser. Replace it with a Supabase publishable or anon client key.'
+  }
+  return 'Add a non-empty Supabase publishable key to GEM-Platform/.env.local as VITE_SUPABASE_PUBLISHABLE_KEY, then restart the dev server. Never use a service-role or NVIDIA key in this app.'
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!isBackendConfigured()) throw new Error(backendSetupMessage())
+
+  let response: Response
+  try {
+    response = await fetch(`${baseUrl}/functions/v1/${path}`, {
+      ...init,
+      headers: {
+        apikey: publicKey,
+        Authorization: `Bearer ${publicKey}`,
+        'Content-Type': 'application/json',
+        ...init.headers,
+      },
+      signal: init.signal ?? AbortSignal.timeout(120_000),
+    })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('Journey generation took too long. Please try again.')
+    }
+    throw new Error('Could not reach GEM Backend. Check your connection and try again.')
+  }
+
+  const body = await response.json().catch(() => ({})) as T & ApiErrorBody
+  if (!response.ok) {
+    const detail = body.details?.join(' ') ?? body.message ?? body.error ?? `Request failed (${response.status}).`
+    throw new Error(detail)
+  }
+  return body
+}
+
+export function getVisitorId(): string {
+  const key = 'gem-visitor-id'
+  const stored = localStorage.getItem(key)
+  if (stored) return stored
+  const visitorId = `visitor_${crypto.randomUUID()}`
+  localStorage.setItem(key, visitorId)
+  return visitorId
+}
+
+export async function getLatestJourney(visitorId: string): Promise<JourneyDocument | null> {
+  try {
+    return await request(`get-journey?visitor_id=${encodeURIComponent(visitorId)}`)
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('No journey matches')) return null
+    throw error
+  }
+}
+
+export function createJourney(input: JourneyRequest, signal?: AbortSignal): Promise<JourneyDocument> {
+  const timeout = AbortSignal.timeout(120_000)
+  return request('plan-journey', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  })
+}

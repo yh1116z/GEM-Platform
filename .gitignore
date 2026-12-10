@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+unity/GEMMuseum/Builds/
