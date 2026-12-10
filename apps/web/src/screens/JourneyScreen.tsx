@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Icon } from '../Icon'
+import { Icon, type IconName } from '../Icon'
 import { loadProgress, saveProgress, type JourneyByCode } from '../journey/checkpoints'
 import type { ScreenPoint, StaircaseScene } from '../journey/scene'
 
 type Props = {
   journey: JourneyByCode
   onExit: () => void
+}
+
+type Direction = 'forward' | 'back' | 'left' | 'right'
+
+const moveButtons: { direction: Direction; icon: IconName; label: string }[] = [
+  { direction: 'forward', icon: 'chevron-up', label: 'Move forward' },
+  { direction: 'left', icon: 'chevron-left', label: 'Move left' },
+  { direction: 'right', icon: 'chevron-right', label: 'Move right' },
+  { direction: 'back', icon: 'chevron-down', label: 'Move back' },
+]
+
+const keyDirections: Record<string, Direction> = {
+  ArrowUp: 'forward', w: 'forward', W: 'forward',
+  ArrowDown: 'back', s: 'back', S: 'back',
+  ArrowLeft: 'left', a: 'left', A: 'left',
+  ArrowRight: 'right', d: 'right', D: 'right',
 }
 
 type SceneState = { status: 'loading'; progress: number } | { status: 'ready' } | { status: 'error'; message: string }
@@ -65,7 +81,10 @@ export function JourneyScreen({ journey, onExit }: Props) {
         const visitedOnLoad = loadProgress(code)
         // A fresh journey opens on the visitor at the start of the path; a resumed one on the next checkpoint.
         if (visitedOnLoad.length === 0) scene.focusStart()
-        else if (start >= 0) scene.focus(start)
+        else if (start >= 0) {
+          scene.placeAtCheckpoint(start)
+          scene.focus(start)
+        }
         else scene.overview()
       } catch (reason) {
         console.error('[GEM Compass] 3D scene failed to load:', reason)
@@ -94,7 +113,10 @@ export function JourneyScreen({ journey, onExit }: Props) {
   useEffect(() => {
     const zone = zoneRef.current
     if (!zone) return
-    const update = () => sceneRef.current?.setBottomInset(window.innerWidth >= 720 ? 0 : zone.offsetHeight)
+    const update = () => {
+      sceneRef.current?.setBottomInset(window.innerWidth >= 720 ? 0 : zone.offsetHeight)
+      zone.parentElement?.style.setProperty('--sheet-h', `${zone.offsetHeight}px`)
+    }
     const observer = new ResizeObserver(update)
     observer.observe(zone)
     window.addEventListener('resize', update)
@@ -111,11 +133,60 @@ export function JourneyScreen({ journey, onExit }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Choosing a checkpoint takes the avatar straight there; the visitor can walk on from it.
   const select = useCallback((index: number) => {
     setSelected(index)
     setSheetOpen(true)
+    sceneRef.current?.placeAtCheckpoint(index)
     sceneRef.current?.focus(index)
   }, [])
+
+  // Arrow buttons and keys move the avatar while held.
+  const held = useRef(new Set<Direction>())
+  const [pressed, setPressed] = useState<Direction[]>([])
+  const applyInput = useCallback(() => {
+    const keys = held.current
+    sceneRef.current?.setMoveInput({
+      forward: (keys.has('forward') ? 1 : 0) - (keys.has('back') ? 1 : 0),
+      right: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0),
+    })
+    setPressed([...keys])
+  }, [])
+  const press = useCallback((direction: Direction) => {
+    if (held.current.has(direction)) return
+    held.current.add(direction)
+    setSheetOpen(false) // give the scene the room while walking
+    applyInput()
+  }, [applyInput])
+  const release = useCallback((direction?: Direction) => {
+    if (direction) held.current.delete(direction)
+    else held.current.clear()
+    applyInput()
+  }, [applyInput])
+
+  useEffect(() => {
+    const typing = (target: EventTarget | null) =>
+      target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+    const down = (event: KeyboardEvent) => {
+      const direction = keyDirections[event.key]
+      if (!direction || typing(event.target) || event.metaKey || event.ctrlKey || event.altKey) return
+      event.preventDefault()
+      press(direction)
+    }
+    const up = (event: KeyboardEvent) => {
+      const direction = keyDirections[event.key]
+      if (direction) release(direction)
+    }
+    const clear = () => release()
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', clear)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', clear)
+    }
+  }, [press, release])
 
   function checkIn() {
     setVisited((current) => (current.includes(checkpoint.id) ? current : [...current, checkpoint.id]))
@@ -155,6 +226,39 @@ export function JourneyScreen({ journey, onExit }: Props) {
           )
         })}
       </div>
+
+      {sceneState.status === 'ready' && (
+        <div className="move-pad" role="group" aria-label="Move your avatar. Hold an arrow, or use the arrow keys.">
+          {moveButtons.map(({ direction, icon, label }) => (
+            <button
+              key={direction}
+              className={`move-button move-${direction} ${pressed.includes(direction) ? 'is-pressed' : ''}`}
+              type="button"
+              aria-label={label}
+              onPointerDown={(event) => {
+                event.preventDefault()
+                event.currentTarget.setPointerCapture(event.pointerId)
+                press(direction)
+              }}
+              onPointerUp={() => release(direction)}
+              onPointerCancel={() => release(direction)}
+              onLostPointerCapture={() => release(direction)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  press(direction)
+                }
+              }}
+              onKeyUp={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') release(direction)
+              }}
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              <Icon name={icon} size={24} />
+            </button>
+          ))}
+        </div>
+      )}
 
       <header className="journey-bar">
         <button className="float-button icon-only" type="button" onClick={onExit} aria-label="End journey">

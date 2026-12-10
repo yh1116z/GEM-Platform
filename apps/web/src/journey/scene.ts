@@ -6,8 +6,8 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { Checkpoint } from './checkpoints'
 import { visitorPath } from './walkway'
-import { buildArrows, buildUserFigure, FIGURE_LABEL_HEIGHT } from './wayfinding'
-
+import { buildArrows } from './wayfinding'
+import { Avatar, AVATAR_LABEL_HEIGHT, type MoveInput } from './avatar'
 
 export const SCENE_URL = '/scene/gem-grand-staircase.glb'
 
@@ -29,7 +29,11 @@ export class StaircaseScene {
   private bottomInset = 0
   private start: THREE.Vector3
   private startDirection: THREE.Vector3
-  private visitorAnchor: THREE.Vector3
+  private visitorAnchor = new THREE.Vector3()
+  private avatar: Avatar
+  private input: MoveInput = { forward: 0, right: 0 }
+  private lastTime = 0
+  private followOffset = new THREE.Vector3()
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -58,13 +62,13 @@ export class StaircaseScene {
     this.controls.maxDistance = 140
     this.controls.addEventListener('start', () => { this.fly = null })
 
-    // Floor arrows down the middle of the walkway, and the still figure where the visitor starts.
+    // Floor arrows down the middle of the walkway, and the avatar where the visitor starts.
     const path = visitorPath.map(([x, y, z]) => new THREE.Vector3(x, y, z))
     this.scene.add(buildArrows(path))
     this.start = path[0].clone()
     this.startDirection = path[Math.min(3, path.length - 1)].clone().sub(path[0]).setY(0).normalize()
-    this.scene.add(buildUserFigure(this.start, this.startDirection))
-    this.visitorAnchor = this.start.clone().add(new THREE.Vector3(0, FIGURE_LABEL_HEIGHT, 0))
+    this.avatar = new Avatar(this.start, this.startDirection)
+    this.scene.add(this.avatar.group)
 
     // Markers float just above each object so they never sink into the scan.
     this.anchors = checkpoints.map((c) => new THREE.Vector3(c.position[0], c.topY + 0.4, c.position[2]))
@@ -90,9 +94,12 @@ export class StaircaseScene {
     // three.js resolves its bundled Draco decoder through the build.
     const draco = new DRACOLoader()
     const loader = new GLTFLoader().setDRACOLoader(draco)
-    const gltf = await loader.loadAsync(SCENE_URL, (event) => {
-      if (event.total) onProgress(event.loaded / event.total)
-    })
+    const [gltf] = await Promise.all([
+      loader.loadAsync(SCENE_URL, (event) => {
+        if (event.total) onProgress(event.loaded / event.total)
+      }),
+      this.avatar.loadModel(),
+    ])
     draco.dispose()
     const root = gltf.scene
     // Scan of the room outside the hall and the duplicate floor surface are hidden, as in the reconstruction demo.
@@ -101,6 +108,28 @@ export class StaircaseScene {
       if (node) node.visible = false
     }
     this.scene.add(root)
+    root.updateMatrixWorld(true)
+    this.avatar.setEnvironment(
+      root.getObjectByName('architecture_stairs') as THREE.Mesh | null,
+      root.getObjectByName('architecture_walls') as THREE.Mesh | null,
+    )
+    this.avatar.placeAt(this.start)
+  }
+
+  /** Held arrow buttons or keys: forward/back and left/right, each -1, 0 or 1. */
+  setMoveInput(input: MoveInput) {
+    this.input = input
+  }
+
+  /** Put the avatar beside a checkpoint, to the left of the object on screen, clear of the arrow pad on the right. */
+  placeAtCheckpoint(index: number) {
+    const checkpoint = this.checkpoints[index]
+    const [x, y, z] = checkpoint.position
+    const object = new THREE.Vector3(x, y, z)
+    const away = new THREE.Vector3(checkpoint.standAt[0] - x, 0, checkpoint.standAt[2] - z)
+    if (away.lengthSq() < 1e-6) away.set(1, 0, 0)
+    away.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.6).multiplyScalar(2.2)
+    this.avatar.placeAt(object.clone().add(away), object)
   }
 
   focus(index: number, instant = false) {
@@ -116,12 +145,23 @@ export class StaircaseScene {
     this.flyTo(position, target, instant ? 0 : 1600)
   }
 
-  /** Behind the visitor figure, looking along the path ahead. */
+  /** Behind the avatar at the start of the path, looking along the path ahead. */
   focusStart(instant = false) {
+    this.avatar.placeAt(this.start, this.start.clone().add(this.startDirection))
     const behind = this.startDirection.clone().multiplyScalar(-9)
     const position = this.start.clone().add(behind).add(new THREE.Vector3(0, 5.5, 0))
     const target = this.start.clone().add(this.startDirection.clone().multiplyScalar(8)).add(new THREE.Vector3(0, 1.2, 0))
     this.flyTo(position, target, instant ? 0 : 1600)
+  }
+
+  /** Keep the camera's angle, but follow the avatar at a walking distance. */
+  private follow(dt: number) {
+    const desired = this.avatar.position.clone().add(new THREE.Vector3(0, 1.4, 0))
+    this.followOffset.subVectors(this.camera.position, this.controls.target)
+    const length = this.followOffset.length()
+    this.followOffset.setLength(THREE.MathUtils.lerp(length, THREE.MathUtils.clamp(length, 6, 12), Math.min(1, dt * 4)))
+    this.controls.target.lerp(desired, Math.min(1, dt * 8))
+    this.camera.position.copy(this.controls.target).add(this.followOffset)
   }
 
   overview(instant = false) {
@@ -156,6 +196,13 @@ export class StaircaseScene {
 
   private loop = (now: number) => {
     this.frame = requestAnimationFrame(this.loop)
+    const dt = Math.min(0.05, this.lastTime ? (now - this.lastTime) / 1000 : 0)
+    this.lastTime = now
+    if (this.input.forward || this.input.right) {
+      this.fly = null
+      this.avatar.step(this.input, this.camera, dt, !this.reduceMotion.matches)
+      this.follow(dt)
+    }
     if (this.fly) {
       const k = Math.min(1, (now - this.fly.start) / this.fly.ms)
       const e = 1 - Math.pow(1 - k, 3)
@@ -173,6 +220,7 @@ export class StaircaseScene {
       const visible = this.projected.z < 1 && Math.abs(this.projected.x) < 1.1 && Math.abs(this.projected.y) < 1.1
       return { x: (this.projected.x * 0.5 + 0.5) * width, y: (-this.projected.y * 0.5 + 0.5) * height, visible }
     }
+    this.visitorAnchor.copy(this.avatar.position).y += AVATAR_LABEL_HEIGHT
     this.onFrame(this.anchors.map(toScreen), toScreen(this.visitorAnchor))
   }
 

@@ -2,6 +2,8 @@
 const paths = {
   'chevron-left': 'M14.5 5.5 8 12l6.5 6.5',
   'chevron-right': 'M9.5 5.5 16 12l-6.5 6.5',
+  'chevron-up': 'M5.5 14.5 12 8l6.5 6.5',
+  'chevron-down': 'M5.5 9.5 12 16l6.5-6.5',
   'arrow-right': 'M4.5 12h15M13.5 6l6 6-6 6',
   check: 'M5 12.5 9.8 17 19 7.5',
   close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',

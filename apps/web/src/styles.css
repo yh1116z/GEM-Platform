@@ -1628,3 +1628,50 @@ button.row:active {
   pointer-events: none;
   will-change: transform;
 }
+
+/* Arrow pad: hold to walk the avatar. Sits above the checkpoint card on phones, bottom right on wider screens. */
+.move-pad {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--sheet-h, 0px) + 12px);
+  display: grid;
+  grid-template: repeat(3, 48px) / repeat(3, 48px);
+  gap: 4px;
+  transition: bottom 240ms var(--ease-out);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.move-button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  place-items: center;
+  box-shadow: 0 1px 2px rgb(28 23 18 / 0.12), 0 8px 24px rgb(28 23 18 / 0.12);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.move-button.is-pressed {
+  background: var(--orange-tint);
+  color: var(--orange-on-tint);
+  transform: scale(0.94);
+}
+
+.move-forward { grid-area: 1 / 2; }
+.move-left { grid-area: 2 / 1; }
+.move-right { grid-area: 2 / 3; }
+.move-back { grid-area: 3 / 2; }
+
+@media (min-width: 720px) {
+  .move-pad {
+    right: 24px;
+    bottom: 24px;
+  }
+}
