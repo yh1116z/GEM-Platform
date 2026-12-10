@@ -196,7 +196,7 @@ export class StaircaseScene {
 
   private loop = (now: number) => {
     this.frame = requestAnimationFrame(this.loop)
-    const dt = Math.min(0.05, this.lastTime ? (now - this.lastTime) / 1000 : 0)
+    const dt = THREE.MathUtils.clamp(this.lastTime ? (now - this.lastTime) / 1000 : 0, 0, 0.05)
     this.lastTime = now
     if (this.input.forward || this.input.right) {
       this.fly = null

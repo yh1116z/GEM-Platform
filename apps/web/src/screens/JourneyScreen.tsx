@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Icon, type IconName } from '../Icon'
+import { Icon } from '../Icon'
+import { Joystick } from '../journey/Joystick'
+import type { MoveInput } from '../journey/avatar'
 import { loadProgress, saveProgress, type JourneyByCode } from '../journey/checkpoints'
 import type { ScreenPoint, StaircaseScene } from '../journey/scene'
 
@@ -9,13 +11,6 @@ type Props = {
 }
 
 type Direction = 'forward' | 'back' | 'left' | 'right'
-
-const moveButtons: { direction: Direction; icon: IconName; label: string }[] = [
-  { direction: 'forward', icon: 'chevron-up', label: 'Move forward' },
-  { direction: 'left', icon: 'chevron-left', label: 'Move left' },
-  { direction: 'right', icon: 'chevron-right', label: 'Move right' },
-  { direction: 'back', icon: 'chevron-down', label: 'Move back' },
-]
 
 const keyDirections: Record<string, Direction> = {
   ArrowUp: 'forward', w: 'forward', W: 'forward',
@@ -141,17 +136,20 @@ export function JourneyScreen({ journey, onExit }: Props) {
     sceneRef.current?.focus(index)
   }, [])
 
-  // Arrow buttons and keys move the avatar while held.
+  // The joystick and the arrow / WASD keys move the avatar; their inputs add up.
   const held = useRef(new Set<Direction>())
-  const [pressed, setPressed] = useState<Direction[]>([])
+  const stick = useRef<MoveInput>({ forward: 0, right: 0 })
   const applyInput = useCallback(() => {
     const keys = held.current
     sceneRef.current?.setMoveInput({
-      forward: (keys.has('forward') ? 1 : 0) - (keys.has('back') ? 1 : 0),
-      right: (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0),
+      forward: stick.current.forward + (keys.has('forward') ? 1 : 0) - (keys.has('back') ? 1 : 0),
+      right: stick.current.right + (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0),
     })
-    setPressed([...keys])
   }, [])
+  const onStick = useCallback((input: MoveInput) => {
+    stick.current = input
+    applyInput()
+  }, [applyInput])
   const press = useCallback((direction: Direction) => {
     if (held.current.has(direction)) return
     held.current.add(direction)
@@ -228,35 +226,8 @@ export function JourneyScreen({ journey, onExit }: Props) {
       </div>
 
       {sceneState.status === 'ready' && (
-        <div className="move-pad" role="group" aria-label="Move your avatar. Hold an arrow, or use the arrow keys.">
-          {moveButtons.map(({ direction, icon, label }) => (
-            <button
-              key={direction}
-              className={`move-button move-${direction} ${pressed.includes(direction) ? 'is-pressed' : ''}`}
-              type="button"
-              aria-label={label}
-              onPointerDown={(event) => {
-                event.preventDefault()
-                event.currentTarget.setPointerCapture(event.pointerId)
-                press(direction)
-              }}
-              onPointerUp={() => release(direction)}
-              onPointerCancel={() => release(direction)}
-              onLostPointerCapture={() => release(direction)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  press(direction)
-                }
-              }}
-              onKeyUp={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') release(direction)
-              }}
-              onContextMenu={(event) => event.preventDefault()}
-            >
-              <Icon name={icon} size={24} />
-            </button>
-          ))}
+        <div className="move-pad">
+          <Joystick onMove={onStick} onStart={() => setSheetOpen(false)} />
         </div>
       )}
 

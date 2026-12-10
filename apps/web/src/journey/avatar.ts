@@ -159,7 +159,9 @@ export class Avatar {
     this.right.crossVectors(this.forward, UP).normalize()
     const move = this.forward.clone().multiplyScalar(input.forward).addScaledVector(this.right, input.right)
     if (move.lengthSq() < 1e-6) return false
-    move.normalize().multiplyScalar(SPEED * dt)
+    // Full speed for keys or a joystick pushed to its edge; slower for a partial push.
+    const throttle = Math.min(1, Math.hypot(input.forward, input.right))
+    move.normalize().multiplyScalar(SPEED * throttle * dt)
 
     // Full step, otherwise slide along whichever axis is free.
     const moved = this.tryMove(move.x, move.z) || this.tryMove(move.x, 0) || this.tryMove(0, move.z)

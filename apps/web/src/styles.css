@@ -1629,49 +1629,83 @@ button.row:active {
   will-change: transform;
 }
 
-/* Arrow pad: hold to walk the avatar. Sits above the checkpoint card on phones, bottom right on wider screens. */
+/* Joystick: drag the knob to walk the avatar. Sits above the checkpoint card on phones, bottom right on wider screens. */
 .move-pad {
   position: absolute;
   right: var(--gutter);
   bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--sheet-h, 0px) + 12px);
-  display: grid;
-  grid-template: repeat(3, 48px) / repeat(3, 48px);
-  gap: 4px;
   transition: bottom 240ms var(--ease-out);
+}
+
+.joystick {
+  position: relative;
+  display: grid;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.78);
+  place-items: center;
+  box-shadow: 0 1px 2px rgb(28 23 18 / 0.12), 0 8px 24px rgb(28 23 18 / 0.12);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-}
-
-.move-button {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--ink);
-  place-items: center;
-  box-shadow: 0 1px 2px rgb(28 23 18 / 0.12), 0 8px 24px rgb(28 23 18 / 0.12);
-  touch-action: none;
   -webkit-touch-callout: none;
 }
 
-.move-button.is-pressed {
-  background: var(--orange-tint);
-  color: var(--orange-on-tint);
-  transform: scale(0.94);
+.joystick.is-active {
+  cursor: grabbing;
 }
 
-.move-forward { grid-area: 1 / 2; }
-.move-left { grid-area: 2 / 1; }
-.move-right { grid-area: 2 / 3; }
-.move-back { grid-area: 3 / 2; }
+/* Small direction ticks around the rim. */
+.joystick-tick {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+}
+
+.joystick-tick-up { top: 9px; border-bottom-color: var(--ink-3); border-top-width: 0; }
+.joystick-tick-down { bottom: 9px; border-top-color: var(--ink-3); border-bottom-width: 0; }
+.joystick-tick-left { left: 9px; border-right-color: var(--ink-3); border-left-width: 0; }
+.joystick-tick-right { right: 9px; border-left-color: var(--ink-3); border-right-width: 0; }
+
+.joystick-knob {
+  grid-area: 1 / 1;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--gem-orange);
+  box-shadow: 0 2px 8px rgb(186 82 8 / 0.35);
+  transition: transform 220ms var(--ease-out);
+  pointer-events: none;
+}
+
+.joystick.is-active .joystick-knob {
+  background: var(--orange-deep);
+  transition: none;
+}
 
 @media (min-width: 720px) {
   .move-pad {
     right: 24px;
     bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .joystick-knob {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .joystick {
+    background: var(--white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
