@@ -1,7 +1,6 @@
 import { Icon } from '../Icon'
 import { brand, heroPhoto, highlights, photoCredits, readyRoutes, type ReadyRoute } from '../content'
 import type { JourneyDocument } from '../journeyApi'
-import { journeyCodeFor } from '../journey/checkpoints'
 import { formatMinutes } from '../planner'
 
 type Props = {
@@ -40,7 +39,7 @@ export function HomeScreen({ journey, onPlan, onReadyRoute, onOpenJourney }: Pro
                     <span className="row-text">
                       <span className="row-title">{journey.title}</span>
                       <span className="row-detail">
-                        {formatMinutes(journey.total_duration_minutes)} · {exhibitCount(journey)} · Code {journeyCodeFor(journey.journey_id)}
+                        {formatMinutes(journey.total_duration_minutes)} · {exhibitCount(journey)}{journey.journey_code ? ` · Code ${journey.journey_code}` : ''}
                       </span>
                     </span>
                     <Icon name="chevron-right" size={20} className="row-chevron" />

@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { Joystick } from '../journey/Joystick'
 import type { MoveInput } from '../journey/avatar'
-import { loadProgress, saveProgress, type JourneyByCode } from '../journey/checkpoints'
+import { loadProgress, saveProgress, type LoadedJourney } from '../journey/checkpoints'
 import type { ScreenPoint, StaircaseScene } from '../journey/scene'
 
 type Props = {
-  journey: JourneyByCode
+  journey: LoadedJourney
   onExit: () => void
 }
 
@@ -21,12 +21,10 @@ const keyDirections: Record<string, Direction> = {
 
 type SceneState = { status: 'loading'; progress: number } | { status: 'ready' } | { status: 'error'; message: string }
 
-function lowerFirst(text: string) {
-  return text.charAt(0).toLowerCase() + text.slice(1)
-}
+const metres = (value: number) => `${value.toLocaleString('en', { maximumFractionDigits: 1 })} m`
 
 export function JourneyScreen({ journey, onExit }: Props) {
-  const { checkpoints, code } = journey
+  const { checkpoints, climb, code, language } = journey
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sceneRef = useRef<StaircaseScene | null>(null)
   const markerRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -67,7 +65,7 @@ export function JourneyScreen({ journey, onExit }: Props) {
       try {
         const { StaircaseScene } = await import('../journey/scene')
         if (cancelled || !canvasRef.current) return
-        scene = new StaircaseScene(canvasRef.current, checkpoints, placeMarkers)
+        scene = new StaircaseScene(canvasRef.current, checkpoints, climb, placeMarkers)
         sceneRef.current = scene
         await scene.load((progress) => { if (!cancelled) setSceneState({ status: 'loading', progress }) })
         if (cancelled) return
@@ -75,12 +73,13 @@ export function JourneyScreen({ journey, onExit }: Props) {
         const start = checkpoints.findIndex((c) => !loadProgress(code).includes(c.id))
         const visitedOnLoad = loadProgress(code)
         // A fresh journey opens on the visitor at the start of the path; a resumed one on the next checkpoint.
-        if (visitedOnLoad.length === 0) scene.focusStart()
-        else if (start >= 0) {
+        // A fresh journey opens on Bastet at the foot of the stairs; a resumed one on the next checkpoint in the model.
+        if (start < 0) scene.overview()
+        else if (visitedOnLoad.length === 0 || !scene.inModel(start)) scene.focusStart()
+        else {
           scene.placeAtCheckpoint(start)
           scene.focus(start)
         }
-        else scene.overview()
       } catch (reason) {
         console.error('[GEM Compass] 3D scene failed to load:', reason)
         if (!cancelled) {
@@ -99,7 +98,7 @@ export function JourneyScreen({ journey, onExit }: Props) {
       scene?.dispose()
       sceneRef.current = null
     }
-  }, [attempt, checkpoints, code, placeMarkers])
+  }, [attempt, checkpoints, climb, code, placeMarkers])
 
   useEffect(() => saveProgress(code, visited), [code, visited])
 
@@ -305,6 +304,27 @@ export function JourneyScreen({ journey, onExit }: Props) {
               </>
             ) : (
               <>
+                <nav className="sheet-stepper" aria-label="Checkpoints">
+                  <button
+                    className="icon-button"
+                    type="button"
+                    onClick={() => select(selected - 1)}
+                    disabled={selected === 0}
+                    aria-label="Previous checkpoint"
+                  >
+                    <Icon name="chevron-left" size={20} />
+                  </button>
+                  <span className="sheet-stepper-label">Checkpoint {selected + 1} of {checkpoints.length}</span>
+                  <button
+                    className="icon-button"
+                    type="button"
+                    onClick={() => select(selected + 1)}
+                    disabled={selected === checkpoints.length - 1}
+                    aria-label="Next checkpoint"
+                  >
+                    <Icon name="chevron-right" size={20} />
+                  </button>
+                </nav>
                 <div className="sheet-head">
                   <span className={`sheet-badge ${isVisited ? 'is-visited' : ''}`} aria-hidden="true">
                     {isVisited ? <Icon name="check" size={20} /> : selected + 1}
@@ -312,9 +332,9 @@ export function JourneyScreen({ journey, onExit }: Props) {
                   <div className="sheet-heading">
                     <h1 id="checkpoint-title" className="sheet-title" tabIndex={-1} data-screen-title>
                       <span className="visually-hidden">Checkpoint {selected + 1}: </span>
-                      {checkpoint.name}
+                      <span lang={language} dir="auto">{checkpoint.name}</span>
                     </h1>
-                    <p className="sheet-place"><Icon name="pin" size={16} />{checkpoint.place}</p>
+                    <p className="sheet-place" dir="auto"><Icon name="pin" size={16} />{checkpoint.place}</p>
                   </div>
                   <button className="icon-button sheet-close" type="button" onClick={() => setSheetOpen(false)} aria-label="Hide details">
                     <Icon name="close" size={20} />
@@ -323,14 +343,17 @@ export function JourneyScreen({ journey, onExit }: Props) {
 
                 <div className="sheet-scroll">
                   <dl className="sheet-facts">
-                    <div><dt>Date</dt><dd>{checkpoint.date}</dd></div>
-                    <div><dt>Material</dt><dd>{checkpoint.material}</dd></div>
-                    <div><dt>Height with base</dt><dd>{checkpoint.heightM.toLocaleString('en', { maximumFractionDigits: 1 })} m</dd></div>
-                    <div><dt>Period</dt><dd>{checkpoint.period}</dd></div>
+                    <div><dt>Period</dt><dd>{checkpoint.era ?? (checkpoint.identified ? 'Not recorded' : 'Not identified yet')}</dd></div>
+                    <div><dt>Time here</dt><dd>{checkpoint.minutes ? `${checkpoint.minutes} min` : 'A few minutes'}</dd></div>
+                    {checkpoint.heightM !== undefined && <div><dt>Height</dt><dd>{metres(checkpoint.heightM)}</dd></div>}
                   </dl>
-                  <p className="sheet-story">{checkpoint.story}</p>
-                  <p className="sheet-look"><strong>Look for</strong> {lowerFirst(checkpoint.lookFor)}</p>
-                  <p className="sheet-note">Sample details for this demo.</p>
+                  {checkpoint.reason && (
+                    <p className="sheet-look" lang={language} dir="auto"><strong>Why Bastet chose it</strong> {checkpoint.reason}</p>
+                  )}
+                  {checkpoint.description && <p className="sheet-story" lang={language} dir="auto">{checkpoint.description}</p>}
+                  {!checkpoint.position && (
+                    <p className="sheet-note">This part of the museum isn’t in the 3D model yet. Find it on your visit, then check in here.</p>
+                  )}
                 </div>
 
                 <div className="sheet-actions">

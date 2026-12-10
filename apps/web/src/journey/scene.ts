@@ -22,7 +22,7 @@ export class StaircaseScene {
   private controls: OrbitControls
   private frame = 0
   private fly: Fly | null = null
-  private anchors: THREE.Vector3[]
+  private anchors: (THREE.Vector3 | null)[]
   private projected = new THREE.Vector3()
   private resizeObserver: ResizeObserver
   private reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -38,6 +38,7 @@ export class StaircaseScene {
   constructor(
     private canvas: HTMLCanvasElement,
     private checkpoints: Checkpoint[],
+    climb: [number, number, number][],
     private onFrame: (points: ScreenPoint[], visitor: ScreenPoint) => void,
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
@@ -62,16 +63,16 @@ export class StaircaseScene {
     this.controls.maxDistance = 140
     this.controls.addEventListener('start', () => { this.fly = null })
 
-    // Floor arrows down the middle of the walkway, and the avatar where the visitor starts.
+    // Floor arrows up the climb the journey's route makes, and the avatar on the ground-hall floor in front of the stairs.
+    this.scene.add(buildArrows(climb.map(([x, y, z]) => new THREE.Vector3(x, y, z))))
     const path = visitorPath.map(([x, y, z]) => new THREE.Vector3(x, y, z))
-    this.scene.add(buildArrows(path))
     this.start = path[0].clone()
     this.startDirection = path[Math.min(3, path.length - 1)].clone().sub(path[0]).setY(0).normalize()
     this.avatar = new Avatar(this.start, this.startDirection)
     this.scene.add(this.avatar.group)
 
-    // Markers float just above each object so they never sink into the scan.
-    this.anchors = checkpoints.map((c) => new THREE.Vector3(c.position[0], c.topY + 0.4, c.position[2]))
+    // Markers float just above each object so they never sink into the scan. Objects outside the scan have none.
+    this.anchors = checkpoints.map((c) => (c.position ? new THREE.Vector3(c.position[0], c.topY + 0.4, c.position[2]) : null))
 
     this.camera.position.set(70, 62, -2)
     this.controls.target.set(-28, 6, 4)
@@ -121,12 +122,19 @@ export class StaircaseScene {
     this.input = input
   }
 
-  /** Put the avatar beside a checkpoint, to the left of the object on screen, clear of the arrow pad on the right. */
+  /** Whether a checkpoint is in the scanned part of the museum. */
+  inModel(index: number) {
+    return Boolean(this.checkpoints[index]?.position)
+  }
+
+  /** Put the avatar beside a checkpoint, to the left of the object on screen, clear of the joystick on the right. */
   placeAtCheckpoint(index: number) {
     const checkpoint = this.checkpoints[index]
+    if (!checkpoint?.position) return
     const [x, y, z] = checkpoint.position
     const object = new THREE.Vector3(x, y, z)
-    const away = new THREE.Vector3(checkpoint.standAt[0] - x, 0, checkpoint.standAt[2] - z)
+    const side = checkpoint.standAt ?? checkpoint.position
+    const away = new THREE.Vector3(side[0] - x, 0, side[2] - z)
     if (away.lengthSq() < 1e-6) away.set(1, 0, 0)
     away.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.6).multiplyScalar(2.2)
     this.avatar.placeAt(object.clone().add(away), object)
@@ -134,11 +142,13 @@ export class StaircaseScene {
 
   focus(index: number, instant = false) {
     const checkpoint = this.checkpoints[index]
+    if (!checkpoint?.position) return
     const [x, y, z] = checkpoint.position
-    const height = checkpoint.topY - y
+    const height = Math.max(1.5, checkpoint.topY - y)
     const target = new THREE.Vector3(x, y + height * 0.9, z)
     // Frame the object from the walkway side, far enough back to see all of it.
-    const away = new THREE.Vector3(checkpoint.standAt[0] - x, 0, checkpoint.standAt[2] - z)
+    const side = checkpoint.standAt ?? checkpoint.position
+    const away = new THREE.Vector3(side[0] - x, 0, side[2] - z)
     if (away.lengthSq() < 1e-6) away.set(1, 0, 0)
     away.normalize().multiplyScalar(Math.max(13, height * 3.2))
     const position = target.clone().add(away).add(new THREE.Vector3(0, Math.max(4.5, height * 0.9), 0))
@@ -215,7 +225,8 @@ export class StaircaseScene {
 
     const width = this.canvas.clientWidth
     const height = this.canvas.clientHeight
-    const toScreen = (anchor: THREE.Vector3): ScreenPoint => {
+    const toScreen = (anchor: THREE.Vector3 | null): ScreenPoint => {
+      if (!anchor) return { x: 0, y: 0, visible: false }
       this.projected.copy(anchor).project(this.camera)
       const visible = this.projected.z < 1 && Math.abs(this.projected.x) < 1.1 && Math.abs(this.projected.y) < 1.1
       return { x: (this.projected.x * 0.5 + 0.5) * width, y: (-this.projected.y * 0.5 + 0.5) * height, visible }
@@ -228,16 +239,20 @@ export class StaircaseScene {
     cancelAnimationFrame(this.frame)
     this.resizeObserver.disconnect()
     this.controls.dispose()
-    this.scene.traverse((object) => {
-      const mesh = object as THREE.Mesh
-      if (!mesh.isMesh) return
-      mesh.geometry.dispose()
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      for (const material of materials) {
-        for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose()
-        material.dispose()
-      }
-    })
+    disposeTree(this.scene)
     this.renderer.dispose()
   }
+}
+
+function disposeTree(root: THREE.Object3D) {
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh
+    if (!mesh.isMesh) return
+    mesh.geometry.dispose()
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    for (const material of materials) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose()
+      material.dispose()
+    }
+  })
 }
